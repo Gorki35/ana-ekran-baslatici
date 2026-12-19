@@ -21,18 +21,22 @@ button.p{background:#C8F031;color:#06221C;border:0;font-weight:700}button.on{bac
 .i{color:#9fd3c0;font-size:13px}#st{color:#C8F031;font-size:14px}
 </style></head><body><main>
 <h1>Görüşme tercümanı</h1>
-<div class="r"><input id="cari" placeholder="Cari adı" style="flex:1"><select id="cl2" title="Müşteri dili (otomatik algılanır)"><option value="sr">Sırpça/Karadağca</option><option value="en">İngilizce</option><option value="bs">Boşnakça</option><option value="sq">Arnavutça</option><option value="bg">Bulgarca</option><option value="hu">Macarca</option><option value="ka">Gürcüce</option><option value="az">Azerice</option><option value="ru">Rusça</option></select><select id="mod"><option value="Xenova/whisper-tiny">Hızlı (tiny, ~40 MB)</option><option value="Xenova/whisper-base" selected>Dengeli (base, ~80 MB)</option></select></div>
+<div class="r"><input id="cari" placeholder="Cari adı" style="flex:1"><select id="cl2" title="Müşteri dili (otomatik algılanır)"><option value="sr">Sırpça/Karadağca</option><option value="en">İngilizce</option><option value="bs">Boşnakça</option><option value="sq">Arnavutça</option><option value="bg">Bulgarca</option><option value="hu">Macarca</option><option value="ka">Gürcüce</option><option value="az">Azerice</option><option value="ru">Rusça</option><option value="hr">Hırvatça</option><option value="mk">Makedonca</option><option value="ro">Romence</option><option value="el">Yunanca</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="it">İtalyanca</option><option value="pt">Portekizce</option></select><select id="mod"><option value="Xenova/whisper-tiny">Hızlı (tiny, ~40 MB)</option><option value="Xenova/whisper-base" selected>Dengeli (base, ~80 MB)</option></select></div>
 <div class="r"><button class="p" id="go">🎤 Dinlemeyi başlat</button><button id="cp">Navicello'ya aktar</button><button id="cl">Temizle</button></div>
 <div id="st">Hazır. İlk başlatmada model bir kez indirilir.</div>
 <div class="big" id="big">…</div>
 <div id="log"></div>
 <p class="i">Her şey bu cihazda çalışır. Ses ve metin hiçbir servise gönderilmez. İlk açılışta yalnız yapay zekâ modeli internetten indirilir ve cihazda saklanır. Dil otomatik algılanır: Türkçe = Ben, diğer diller = Müşteri. Yanlışsa satırdaki etikete dokunup düzelt. Çeviri de cihazda yapılır (NLLB modeli, ilk kullanımda ~600 MB iner; telefonda belleğe sığmayabilir, o zaman yalnız transkript akar). "Navicello'ya aktar" metni ve çevirileri panoya koyar.</p>
 </main>
+<script type="importmap">{"imports":{"onnxruntime-web/webgpu":"./vendor/ort.webgpu.bundle.min.mjs","onnxruntime-common":"./vendor/ort-common-shim.mjs"}}</script>
 <script type="module">
-import {env,pipeline,AutoProcessor,AutoTokenizer,WhisperForConditionalGeneration} from "./vendor/transformers.web.js";
-env.allowLocalModels=false;env.backends.onnx.wasm.wasmPaths="./vendor/";env.backends.onnx.wasm.numThreads=1;
 var $=function(i){return document.getElementById(i)},st=$("st"),log=$("log"),big=$("big");
-var M=null,rows=[],ctx=null,stream=null,node=null,on=false,buf=[],speech=false,sil=0,busy=false,q=[];
+var env,pipeline,AutoProcessor,AutoTokenizer,WhisperForConditionalGeneration;
+try{var T=await import("./vendor/transformers.web.js");env=T.env;pipeline=T.pipeline;AutoProcessor=T.AutoProcessor;AutoTokenizer=T.AutoTokenizer;WhisperForConditionalGeneration=T.WhisperForConditionalGeneration;
+env.allowLocalModels=false;env.backends.onnx.wasm.wasmPaths="./vendor/";env.backends.onnx.wasm.numThreads=1;}catch(e){st.textContent="Kütüphane yüklenemedi: "+e.message}
+addEventListener("error",function(e){st.textContent="Hata: "+e.message});addEventListener("unhandledrejection",function(e){st.textContent="Hata: "+(e.reason&&e.reason.message||e.reason)});
+(function(){var h=new URLSearchParams(location.hash.slice(1));if(h.get("cari"))$("cari").value=h.get("cari");var d=h.get("dil");if(d){var o=$("cl2");for(var i=0;i<o.options.length;i++)if(o.options[i].value==d)o.value=d}})();
+var custLang0="",M=null,rows=[],ctx=null,stream=null,node=null,on=false,buf=[],speech=false,sil=0,busy=false,q=[];
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
 async function load(){if(M)return;var id=$("mod").value;st.textContent="Model yükleniyor (ilk seferde indirilir)…";
 var cb=function(p){if(p.status=="progress")st.textContent="İndiriliyor "+(p.file||"")+" %"+Math.round(p.progress||0)};
@@ -47,13 +51,13 @@ async function loadTr(){if(TR||TRfail)return TR;try{st.textContent="Çeviri mode
 async function translate(o){var src=o.w=="Ben"?"tr":o.lang,dst=o.w=="Ben"?(custLang||$("cl2").value):"tr";if(!NL[src]||!NL[dst]||src==dst)return;var t=await loadTr();if(!t)return;try{var x=await t(o.text,{src_lang:NL[src],tgt_lang:NL[dst],max_new_tokens:200});o.t=x[0].translation_text;draw();big.textContent=o.t}catch(e){st.textContent="Çeviri hatası: "+e.message}}
 function addRow(r){var w=r.lang=="tr"?"Ben":"Müşteri";var o={w:w,lang:r.lang,text:r.text};rows.push(o);if(o.w=="Müşteri"&&r.lang!="?")custLang=r.lang;draw();big.textContent=r.text;translate(o)}
 function draw(){log.innerHTML="";rows.forEach(function(o,i){var d=document.createElement("div");d.className="l";d.innerHTML='<b role="button">'+o.w+" ("+o.lang+")</b>: "+esc(o.text);d.querySelector("b").onclick=function(){o.w=o.w=="Ben"?"Müşteri":"Ben";draw()};log.appendChild(d)});window.scrollTo(0,document.body.scrollHeight)}
-async function pump(){if(busy)return;busy=true;while(q.length){var a=q.shift();st.textContent="Çeviriye hazırlanıyor…";try{var r=await run(a);if(r.text&&r.text.length>1)addRow(r)}catch(e){st.textContent="Hata: "+e.message}}busy=false;if(on)st.textContent="Dinliyorum…"}
+async function pump(){if(busy||!M)return;busy=true;while(q.length){var a=q.shift();st.textContent="Çeviriye hazırlanıyor…";try{var r=await run(a);if(r.text&&r.text.length>1)addRow(r)}catch(e){st.textContent="Hata: "+e.message}}busy=false;if(on)st.textContent="Dinliyorum…"}
 function flush(){if(!buf.length)return;var n=0;buf.forEach(function(b){n+=b.length});var a=new Float32Array(n),o=0;buf.forEach(function(b){a.set(b,o);o+=b.length});buf=[];if(n>16000*0.6)q.push(a.length>16000*20?a.slice(0,16000*20):a);pump()}
-async function start(){await load();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});var src=ctx.createMediaStreamSource(stream);node=ctx.createScriptProcessor(4096,1,1);
+async function start(){stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});if(ctx.resume)await ctx.resume();var src=ctx.createMediaStreamSource(stream);node=ctx.createScriptProcessor(4096,1,1);
 node.onaudioprocess=function(e){var d=e.inputBuffer.getChannelData(0),s=0;for(var i=0;i<d.length;i++)s+=d[i]*d[i];var rms=Math.sqrt(s/d.length);
 if(rms>0.015){speech=true;sil=0;buf.push(new Float32Array(d))}else if(speech){buf.push(new Float32Array(d));sil+=d.length/ctx.sampleRate;if(sil>0.8){speech=false;sil=0;flush()}}};
-src.connect(node);node.connect(ctx.destination);on=true;$("go").textContent="■ Durdur";$("go").classList.add("on");st.textContent="Dinliyorum…"}
+src.connect(node);node.connect(ctx.destination);on=true;$("go").textContent="■ Durdur";$("go").classList.add("on");st.textContent="Mikrofon açık, model yükleniyor…";await load();pump()}
 function stop(){on=false;try{node.disconnect();ctx.close();stream.getTracks().forEach(function(t){t.stop()})}catch(e){}flush();$("go").textContent="🎤 Dinlemeyi başlat";$("go").classList.remove("on");st.textContent="Durdu."}
 $("go").onclick=function(){if(on)stop();else start().catch(function(e){st.textContent="Başlatılamadı: "+e.message})};
 $("cl").onclick=function(){rows=[];draw();big.textContent="…"};
