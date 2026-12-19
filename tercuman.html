@@ -11,6 +11,8 @@
 <link rel="icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest-tercuman.json">
 <style>
+#grid{display:block}#veri{background:#0d3329;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}#veri summary{font-weight:700;color:#C8F031;min-height:32px;cursor:pointer}#veri h3{margin:10px 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}#veri .rk{color:#ff9b8f}#veri .fr{color:#C8F031}#veri .sq{color:#7cc4ff}#veri ul{margin:0;padding-left:18px}#veri li{margin:3px 0}#veri .ac{margin:6px 0}
+@media(min-width:900px){main.w{max-width:none}#grid.w{display:grid;grid-template-columns:minmax(320px,38%) 1fr;gap:14px;align-items:start}#grid.w #veri{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;margin:0}#veri summary{pointer-events:none}}
 *{box-sizing:border-box}body{margin:0;background:#06221C;color:#EAF2E3;font:16px -apple-system,Helvetica,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 main{max-width:820px;margin:0 auto;padding:12px}h1{font-size:20px;margin:8px 0}
 .r{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
@@ -19,15 +21,15 @@ button.p{background:#C8F031;color:#06221C;border:0;font-weight:700}button.on{bac
 .big{background:#0d3329;border-radius:14px;padding:16px;min-height:30vh;display:flex;align-items:center;justify-content:center;text-align:center;font-size:34px;line-height:1.25}
 .l{background:#0d3329;border-radius:12px;padding:10px;margin:8px 0}.l b{color:#C8F031}
 @media(max-width:520px){main{padding:8px}h1{font-size:17px;margin:4px 0}.big{font-size:24px;min-height:22vh;padding:10px}.l{font-size:14px}select,button,input{padding:8px;min-height:40px;font-size:14px}.i{display:none}}.i{color:#9fd3c0;font-size:13px}#st{color:#C8F031;font-size:14px}
-</style></head><body><main>
+</style></head><body><main id="mn"><div id="grid"><aside id="veri" hidden></aside><div id="tcol">
 <h1>Görüşme tercümanı</h1>
-<div class="r"><select id="carisel" style="flex:1;min-width:0;display:none" title="Cari seç"></select><input id="cari" placeholder="Cari adı" style="flex:1;min-width:0"><select id="cl2" title="Müşteri dili (otomatik algılanır)"><option value="sr">Sırpça/Karadağca</option><option value="en">İngilizce</option><option value="bs">Boşnakça</option><option value="sq">Arnavutça</option><option value="bg">Bulgarca</option><option value="hu">Macarca</option><option value="ka">Gürcüce</option><option value="az">Azerice</option><option value="ru">Rusça</option><option value="hr">Hırvatça</option><option value="mk">Makedonca</option><option value="ro">Romence</option><option value="el">Yunanca</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="it">İtalyanca</option><option value="pt">Portekizce</option></select><select id="mod"><option value="Xenova/whisper-tiny">Hızlı (tiny, ~40 MB)</option><option value="Xenova/whisper-base" selected>Dengeli (base, ~80 MB)</option><option value="Xenova/whisper-small">Daha doğru (small, ~250 MB, yavaş)</option></select></div>
-<div class="r"><button class="p" id="go">🎤 Dinlemeyi başlat</button><button id="cp">Notu kopyala</button><button id="cl">Temizle</button></div>
+<div class="r"><select id="carisel" style="flex:1 1 100%;min-width:0;display:none" title="Cari seç"></select><input id="cari" placeholder="Cari adı" style="flex:1;min-width:0"><select id="cl2" title="Müşteri dili (otomatik algılanır)"><option value="sr">Sırpça/Karadağca</option><option value="en">İngilizce</option><option value="bs">Boşnakça</option><option value="sq">Arnavutça</option><option value="bg">Bulgarca</option><option value="hu">Macarca</option><option value="ka">Gürcüce</option><option value="az">Azerice</option><option value="ru">Rusça</option><option value="hr">Hırvatça</option><option value="mk">Makedonca</option><option value="ro">Romence</option><option value="el">Yunanca</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="it">İtalyanca</option><option value="pt">Portekizce</option></select><select id="mod"><option value="Xenova/whisper-tiny">Hızlı (tiny, ~40 MB)</option><option value="Xenova/whisper-base" selected>Dengeli (base, ~80 MB)</option><option value="Xenova/whisper-small">Daha doğru (small, ~250 MB, yavaş)</option></select></div>
+<div class="r"><button class="p" id="go">🎤 Dinlemeyi başlat</button><button id="cp">Notu kopyala</button><button id="cl">Temizle</button><button class="p" id="nvs">Navicello'ya kaydet</button></div>
 <div id="st">Hazır. İlk başlatmada model bir kez indirilir.</div>
 <div class="big" id="big">…</div>
 <div id="log"></div>
 <p class="i">Her şey bu cihazda çalışır. Ses ve metin hiçbir servise gönderilmez. İlk açılışta yalnız yapay zekâ modeli internetten indirilir ve cihazda saklanır. Dil otomatik algılanır: Türkçe = Ben, diğer diller = Müşteri. Yanlışsa satırdaki etikete dokunup düzelt. Çeviri de cihazda yapılır (NLLB modeli, ilk kullanımda ~600 MB iner; telefonda belleğe sığmayabilir, o zaman yalnız transkript akar). "Kopyala" metni ve çevirileri panoya koyar.</p>
-</main>
+</div></div></main>
 <script type="importmap">{"imports":{"onnxruntime-web/webgpu":"./vendor/ort.webgpu.bundle.min.mjs","onnxruntime-common":"./vendor/ort-common-shim.mjs"}}</script>
 <script type="module">
 var $=function(i){return document.getElementById(i)},st=$("st"),log=$("log"),big=$("big");
@@ -37,9 +39,19 @@ env.allowLocalModels=false;env.backends.onnx.wasm.wasmPaths=new URL("./vendor/",
 addEventListener("error",function(e){st.textContent="Hata: "+e.message});addEventListener("unhandledrejection",function(e){st.textContent="Hata: "+(e.reason&&e.reason.message||e.reason)});
 (function(){var h=new URLSearchParams(location.hash.slice(1));if(h.get("cari"))$("cari").value=h.get("cari");var d=h.get("dil");function setL(d){if(!d)return;var o=$("cl2");for(var i=0;i<o.options.length;i++)if(o.options[i].value==d)o.value=d}setL(d);
  var L=[];try{L=JSON.parse(h.get("liste")||"[]")}catch(e){}
- if(L.length){var cs=$("carisel"),ci=$("cari");cs.style.display="";ci.style.display="none";var cur=ci.value;cs.innerHTML='<option value="">Cari seç…</option>'+L.map(function(x,i){return '<option value="'+i+'">'+x[0].replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</option>'}).join("")+'<option value="x">Başka (elle yaz)…</option>';
+ var Z=window.__Z=null;
+ async function zdec(z){var b=atob(z.replace(/-/g,"+").replace(/_/g,"/")),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var st=new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return JSON.parse(await new Response(st).text())}
+ function esc2(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
+ function ul(a,c){return a&&a.length?'<h3 class="'+c+'">'+({rk:"Riskler",fr:"Fırsatlar",sq:"Sorulacak sorular"})[c]+'</h3><ul>'+a.map(function(x){return "<li>"+esc2(x)+"</li>"}).join("")+"</ul>":""}
+ window.__renderVeri=function(ad){var v=$("veri"),Zd=window.__Z;if(!Zd){return}var k=Object.keys(Zd).filter(function(q){return Zd[q][0]===ad})[0],x=k!=null?Zd[k]:null;if(!x){v.hidden=true;$("grid").classList.remove("w");$("mn").classList.remove("w");return}
+  v.hidden=false;$("grid").classList.add("w");$("mn").classList.add("w");var wide=matchMedia("(min-width:900px)").matches;
+  v.innerHTML='<details'+(wide?" open":"")+'><summary>'+esc2(x[0])+' · cari özeti</summary><div class="ac">'+esc2(x[2])+'</div>'+ul(x[3],"rk")+ul(x[4],"fr")+ul(x[5],"sq")+(x[6]?'<h3>Son notlar</h3><div style="white-space:pre-wrap">'+esc2(x[6])+'</div>':"")+'</details>'};
+ var zp=h.get("z");if(zp){zdec(zp).then(function(o){window.__Z=o;var arr=Object.keys(o).map(function(k){return [o[k][0],o[k][1]]});buildSel(arr);var c=$("cari").value;if(c)window.__renderVeri(c)}).catch(function(e){st.textContent="Veri paneli açılamadı: "+e.message})}
+ else if(L.length)buildSel(L);
+ try{history.replaceState(null,"",location.pathname)}catch(e){}
+ function buildSel(L){if(L.length){var cs=$("carisel"),ci=$("cari");cs.style.display="";ci.style.display="none";var cur=ci.value;cs.innerHTML='<option value="">Cari seç…</option>'+L.map(function(x,i){return '<option value="'+i+'">'+x[0].replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</option>'}).join("")+'<option value="x">Başka (elle yaz)…</option>';
   var f=-1;L.forEach(function(x,i){if(x[0]==cur)f=i});if(f>=0)cs.value=String(f);
-  cs.onchange=function(){if(cs.value==="x"){cs.style.display="none";ci.style.display="";ci.value="";ci.focus();return}var x=L[+cs.value];if(x){ci.value=x[0];setL(x[1]);custLang=""}}}})();
+  cs.onchange=function(){if(cs.value==="x"){cs.style.display="none";ci.style.display="";ci.value="";ci.focus();return}var x=L[+cs.value];if(x){ci.value=x[0];setL(x[1]);custLang="";if(window.__renderVeri)window.__renderVeri(x[0])}}}}})();
 var custLang0="",M=null,rows=[],ctx=null,stream=null,node=null,on=false,buf=[],speech=false,sil=0,busy=false,q=[];
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
 async function load(){if(M)return;var id=$("mod").value;st.textContent="Model yükleniyor (ilk seferde indirilir)…";
@@ -71,6 +83,7 @@ if(rms>0.015){speech=true;sil=0;buf.push(new Float32Array(d))}else if(speech){bu
 src.connect(node);node.connect(ctx.destination);on=true;$("go").textContent="■ Durdur";$("go").classList.add("on");st.textContent="Mikrofon açık, model yükleniyor…";await load();loadTr();pump()}
 function stop(){on=false;try{node.disconnect();ctx.close();stream.getTracks().forEach(function(t){t.stop()})}catch(e){}flush();$("go").textContent="🎤 Dinlemeyi başlat";$("go").classList.remove("on");st.textContent="Durdu."}
 $("go").onclick=function(){if(on)stop();else start().catch(function(e){st.textContent="Başlatılamadı: "+e.message})};
+$("nvs").onclick=async function(){await $("cp").onclick();st.textContent="Not panoya alındı. Navicello'ya dön ve Yapıştır'a bas."};
 $("cl").onclick=function(){rows=[];draw();big.textContent="…"};
 $("cp").onclick=async function(){var t="Görüşme transkripti: "+($("cari").value||"-")+" | "+new Date().toLocaleString("tr-TR")+"\n"+rows.map(function(o){return o.w+" ("+o.lang+"): "+o.text+(o.t?"\n  → "+o.t:"")}).join("\n");
 try{await navigator.clipboard.writeText(t);st.textContent="Panoya kopyalandı."}catch(e){st.textContent="Kopyalanamadı, metni elle seç."}
