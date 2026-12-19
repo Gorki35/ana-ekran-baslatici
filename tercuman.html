@@ -18,15 +18,15 @@ select,button,input{font:inherit;padding:10px 12px;border-radius:12px;border:1px
 button.p{background:#C8F031;color:#06221C;border:0;font-weight:700}button.on{background:#ff5a4a;color:#fff;border:0}
 .big{background:#0d3329;border-radius:14px;padding:16px;min-height:30vh;display:flex;align-items:center;justify-content:center;text-align:center;font-size:34px;line-height:1.25}
 .l{background:#0d3329;border-radius:12px;padding:10px;margin:8px 0}.l b{color:#C8F031}
-.i{color:#9fd3c0;font-size:13px}#st{color:#C8F031;font-size:14px}
+@media(max-width:520px){main{padding:8px}h1{font-size:17px;margin:4px 0}.big{font-size:24px;min-height:22vh;padding:10px}.l{font-size:14px}select,button,input{padding:8px;min-height:40px;font-size:14px}.i{display:none}}.i{color:#9fd3c0;font-size:13px}#st{color:#C8F031;font-size:14px}
 </style></head><body><main>
 <h1>Görüşme tercümanı</h1>
 <div class="r"><input id="cari" placeholder="Cari adı" style="flex:1"><select id="cl2" title="Müşteri dili (otomatik algılanır)"><option value="sr">Sırpça/Karadağca</option><option value="en">İngilizce</option><option value="bs">Boşnakça</option><option value="sq">Arnavutça</option><option value="bg">Bulgarca</option><option value="hu">Macarca</option><option value="ka">Gürcüce</option><option value="az">Azerice</option><option value="ru">Rusça</option><option value="hr">Hırvatça</option><option value="mk">Makedonca</option><option value="ro">Romence</option><option value="el">Yunanca</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="it">İtalyanca</option><option value="pt">Portekizce</option></select><select id="mod"><option value="Xenova/whisper-tiny">Hızlı (tiny, ~40 MB)</option><option value="Xenova/whisper-base" selected>Dengeli (base, ~80 MB)</option></select></div>
-<div class="r"><button class="p" id="go">🎤 Dinlemeyi başlat</button><button id="cp">Navicello'ya aktar</button><button id="cl">Temizle</button></div>
+<div class="r"><button class="p" id="go">🎤 Dinlemeyi başlat</button><button id="cp">Notu kopyala</button><button id="cl">Temizle</button></div>
 <div id="st">Hazır. İlk başlatmada model bir kez indirilir.</div>
 <div class="big" id="big">…</div>
 <div id="log"></div>
-<p class="i">Her şey bu cihazda çalışır. Ses ve metin hiçbir servise gönderilmez. İlk açılışta yalnız yapay zekâ modeli internetten indirilir ve cihazda saklanır. Dil otomatik algılanır: Türkçe = Ben, diğer diller = Müşteri. Yanlışsa satırdaki etikete dokunup düzelt. Çeviri de cihazda yapılır (NLLB modeli, ilk kullanımda ~600 MB iner; telefonda belleğe sığmayabilir, o zaman yalnız transkript akar). "Navicello'ya aktar" metni ve çevirileri panoya koyar.</p>
+<p class="i">Her şey bu cihazda çalışır. Ses ve metin hiçbir servise gönderilmez. İlk açılışta yalnız yapay zekâ modeli internetten indirilir ve cihazda saklanır. Dil otomatik algılanır: Türkçe = Ben, diğer diller = Müşteri. Yanlışsa satırdaki etikete dokunup düzelt. Çeviri de cihazda yapılır (NLLB modeli, ilk kullanımda ~600 MB iner; telefonda belleğe sığmayabilir, o zaman yalnız transkript akar). "Kopyala" metni ve çevirileri panoya koyar.</p>
 </main>
 <script type="importmap">{"imports":{"onnxruntime-web/webgpu":"./vendor/ort.webgpu.bundle.min.mjs","onnxruntime-common":"./vendor/ort-common-shim.mjs"}}</script>
 <script type="module">
@@ -63,5 +63,5 @@ $("go").onclick=function(){if(on)stop();else start().catch(function(e){st.textCo
 $("cl").onclick=function(){rows=[];draw();big.textContent="…"};
 $("cp").onclick=async function(){var t="Görüşme transkripti: "+($("cari").value||"-")+" | "+new Date().toLocaleString("tr-TR")+"\n"+rows.map(function(o){return o.w+" ("+o.lang+"): "+o.text+(o.t?"\n  → "+o.t:"")}).join("\n");
 try{await navigator.clipboard.writeText(t);st.textContent="Panoya kopyalandı."}catch(e){st.textContent="Kopyalanamadı, metni elle seç."}
-location.href="https://claude.ai/artifact/NdCNstSqpUMiLbHWPjFPPu"};
+};
 </script></body></html>
