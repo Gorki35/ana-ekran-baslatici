@@ -33,7 +33,7 @@ button.p{background:#C8F031;color:#06221C;border:0;font-weight:700}button.on{bac
 var $=function(i){return document.getElementById(i)},st=$("st"),log=$("log"),big=$("big");
 var env,pipeline,AutoProcessor,AutoTokenizer,WhisperForConditionalGeneration;
 try{var T=await import("./vendor/transformers.web.js");env=T.env;pipeline=T.pipeline;AutoProcessor=T.AutoProcessor;AutoTokenizer=T.AutoTokenizer;WhisperForConditionalGeneration=T.WhisperForConditionalGeneration;
-env.allowLocalModels=false;env.backends.onnx.wasm.wasmPaths="./vendor/";env.backends.onnx.wasm.numThreads=1;}catch(e){st.textContent="Kütüphane yüklenemedi: "+e.message}
+env.allowLocalModels=false;env.backends.onnx.wasm.wasmPaths=new URL("./vendor/",location.href).href;env.backends.onnx.wasm.numThreads=1;}catch(e){st.textContent="Kütüphane yüklenemedi: "+e.message}
 addEventListener("error",function(e){st.textContent="Hata: "+e.message});addEventListener("unhandledrejection",function(e){st.textContent="Hata: "+(e.reason&&e.reason.message||e.reason)});
 (function(){var h=new URLSearchParams(location.hash.slice(1));if(h.get("cari"))$("cari").value=h.get("cari");var d=h.get("dil");if(d){var o=$("cl2");for(var i=0;i<o.options.length;i++)if(o.options[i].value==d)o.value=d}})();
 var custLang0="",M=null,rows=[],ctx=null,stream=null,node=null,on=false,buf=[],speech=false,sil=0,busy=false,q=[];
